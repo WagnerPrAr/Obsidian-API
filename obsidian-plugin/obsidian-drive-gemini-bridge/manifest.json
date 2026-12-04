@@ -1,0 +1,9 @@
+{
+  "id": "obsidian-drive-gemini-bridge",
+  "name": "Drive & Gemini Bridge",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Sincroniza notas sob demanda (criação ou alteração) com o Google Drive e Google Docs para uso no Obsidian, Gemini e Antigravity.",
+  "author": "WagnerPrAr",
+  "isDesktopOnly": false
+}
