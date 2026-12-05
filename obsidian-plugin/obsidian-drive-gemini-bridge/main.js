@@ -179,10 +179,14 @@ class ObsidianDriveGeminiBridge extends Plugin {
       if (showNotice) {
         new Notice(`Nota sincronizada no Drive e Google Docs: ${file.path}`);
       }
+      return { ok: true };
     } catch (err) {
       console.error("[Drive & Gemini Bridge] Erro ao enviar nota:", err);
       this.setStatus("Drive Bridge: erro no envio");
-      new Notice(`Erro ao sincronizar ${file.basename}: ${err.message}`);
+      if (showNotice) {
+        new Notice(`Erro ao sincronizar ${file.basename}: ${err.message}`);
+      }
+      return { ok: false, error: err.message || String(err) };
     }
   }
 
@@ -202,15 +206,23 @@ class ObsidianDriveGeminiBridge extends Plugin {
 
     new Notice(`Enviando ${files.length} nota(s) para o Google Drive e Google Docs...`);
     let okCount = 0;
+    let firstError = "";
     for (const file of files) {
-      try {
-        await this.pushFile(file, false);
+      const result = await this.pushFile(file, false);
+      if (result.ok) {
         okCount++;
-      } catch {
-        // Erro já reportado em pushFile
+      } else if (!firstError) {
+        firstError = `${file.basename}: ${result.error}`;
       }
     }
-    new Notice(`Sincronização inicial concluída: ${okCount}/${files.length} notas enviadas.`);
+    if (okCount === files.length) {
+      new Notice(`Sincronização inicial concluída: ${okCount}/${files.length} notas enviadas.`);
+    } else {
+      new Notice(
+        `Sincronização terminou com erros: ${okCount}/${files.length} enviadas. Primeiro erro: ${firstError}`,
+        10000
+      );
+    }
   }
 
   async pullChanges(showNotice) {
